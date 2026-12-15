@@ -1,0 +1,55 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/mcpb/main/dist/mcpb-manifest.schema.json",
+  "manifest_version": "0.3",
+  "name": "childpilot-mcp",
+  "display_name": "ChildPilot (unofficial, read-only)",
+  "version": "0.1.1",
+  "description": "Unofficial read-only MCP server for ChildPilot parent portals (daycare). Uses ChildPilot's private Firebase backend.",
+  "author": {
+    "name": "Micah Dail"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MicahDail/childpilot-mcp"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "bundle/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/bundle/index.js"
+      ],
+      "env": {
+        "CHILDPILOT_EMAIL": "${user_config.email}",
+        "CHILDPILOT_PASSWORD": "${user_config.password}"
+      }
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=22"
+    }
+  },
+  "user_config": {
+    "email": {
+      "type": "string",
+      "title": "ChildPilot email",
+      "description": "Login email for your ChildPilot parent account.",
+      "required": false
+    },
+    "password": {
+      "type": "string",
+      "title": "ChildPilot password",
+      "description": "Password for your ChildPilot parent account.",
+      "required": false,
+      "sensitive": true
+    }
+  }
+}

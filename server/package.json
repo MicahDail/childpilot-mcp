@@ -1,0 +1,68 @@
+{
+  "name": "childpilot-mcp",
+  "version": "0.1.1",
+  "description": "Unofficial read-only MCP server for ChildPilot parent portals (uses ChildPilot's private Firebase backend; not affiliated with ChildPilot).",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "bundle": "esbuild dist/index.js --bundle --platform=node --format=esm --outfile=bundle/index.js --banner:js='import { createRequire } from \"module\"; const require = createRequire(import.meta.url);'",
+    "start": "node dist/index.js",
+    "start:http": "node dist/index.js --http",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && vitest run",
+    "test:coverage": "npm run build && vitest run --coverage",
+    "test:live": "npm run build && node scripts/test-live.mjs",
+    "mcpb": "npm run build && npm run bundle && node scripts/build-mcpb.mjs",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "childpilot",
+    "daycare",
+    "parent-portal",
+    "claude"
+  ],
+  "author": "Micah Dail",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "bin": {
+    "childpilot-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "docs",
+    "manifest.json",
+    "LICENSE",
+    ".env.example"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MicahDail/childpilot-mcp.git",
+    "directory": "server"
+  },
+  "homepage": "https://github.com/MicahDail/childpilot-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/MicahDail/childpilot-mcp/issues"
+  }
+}

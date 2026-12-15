@@ -1,0 +1,37 @@
+# Recorded browser traffic (HARs, cookies, kids' school data) - never commit
+capture/
+
+# Secrets
+.env
+.env.*
+*.env
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+*.tgz
+
+# Captures
+*.har
+
+# Local caches (session, roster)
+.cache/
+session.json
+roster.json
+*session*.json
+*roster*.json
+
+# Scratch probe scripts/dumps
+.probe/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+bundle/
+mcpb-build/
+coverage/

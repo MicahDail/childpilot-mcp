@@ -1,0 +1,161 @@
+openapi: 3.1.0
+info:
+  title: ChildPilot private API (unofficial, observed)
+  version: 0.1.1
+  description: >-
+    Observed endpoints used by the ChildPilot parent portal and by childpilot-mcp.
+    Unofficial and undocumented; may change without notice. Firestore is documented
+    by collection because it is a generic document API.
+servers:
+  - url: https://identitytoolkit.googleapis.com
+    description: Firebase Auth
+  - url: https://securetoken.googleapis.com
+    description: Firebase Auth token refresh
+  - url: https://firestore.googleapis.com
+    description: Cloud Firestore REST
+  - url: https://us-central1-quickkidz-c0638.cloudfunctions.net
+    description: Cloud Functions
+paths:
+  /v1/accounts:signInWithPassword:
+    post:
+      summary: Sign in with email and password
+      parameters:
+        - { name: key, in: query, required: true, schema: { type: string }, description: Public Firebase web API key }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+                returnSecureToken: { type: boolean }
+      responses:
+        "200":
+          description: Tokens
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  idToken: { type: string }
+                  refreshToken: { type: string }
+                  expiresIn: { type: string }
+                  localId: { type: string, description: Firebase uid }
+        "400": { description: INVALID_LOGIN_CREDENTIALS, INVALID_PASSWORD, EMAIL_NOT_FOUND, TOO_MANY_ATTEMPTS_TRY_LATER }
+  /v1/token:
+    post:
+      summary: Refresh an ID token
+      parameters:
+        - { name: key, in: query, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                grant_type: { type: string, enum: [refresh_token] }
+                refresh_token: { type: string }
+      responses:
+        "200":
+          description: New tokens
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id_token: { type: string }
+                  refresh_token: { type: string }
+                  expires_in: { type: string }
+                  user_id: { type: string }
+  /v1/projects/quickkidz-c0638/databases/(default)/documents/{path}:
+    get:
+      summary: Get one document (users/{uid}, daycares/{name}, families/{familyGUID}, children/{childGUID})
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: path, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Document, content: { application/json: { schema: { $ref: "#/components/schemas/Document" } } } }
+        "404": { description: Not found }
+  /v1/projects/quickkidz-c0638/databases/(default)/documents/{parent}:runQuery:
+    post:
+      summary: Run a structured query under a parent path
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: parent, in: path, required: true, schema: { type: string }, description: "e.g. daycares/{daycareName}" }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                structuredQuery: { $ref: "#/components/schemas/StructuredQuery" }
+      responses:
+        "200":
+          description: Array of result rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    document: { $ref: "#/components/schemas/Document" }
+  /getIcalFeedUrl:
+    post:
+      summary: Get the family's iCal subscription URL
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: object
+                  properties:
+                    daycareAlias: { type: string }
+                    familyGUID: { type: string }
+      responses:
+        "200":
+          description: Feed URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      url: { type: string }
+        "401": { description: Missing bearer token }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Document:
+      type: object
+      properties:
+        name: { type: string }
+        fields: { type: object, additionalProperties: { $ref: "#/components/schemas/Value" } }
+        createTime: { type: string }
+        updateTime: { type: string }
+    Value:
+      type: object
+      description: Firestore typed value (stringValue, integerValue, booleanValue, timestampValue, arrayValue, mapValue, nullValue)
+    StructuredQuery:
+      type: object
+      description: >-
+        Collections used: messages, activityFeed, events, invoices, payments, documents, docs,
+        children, guardians, families. Filters use EQUAL, ARRAY_CONTAINS and date ranges.
+      properties:
+        from:
+          type: array
+          items:
+            type: object
+            properties:
+              collectionId: { type: string }
+        where: { type: object }
+        orderBy: { type: array, items: { type: object } }
+        limit: { type: integer }
